@@ -49,9 +49,8 @@ const mediaEvent = () =>{
  * Trie les images.
  * @param {array} resMedia 
  */
-const sortMedia = (resMedia) =>{
+const sortMedia = (resMedia,photographers) =>{
     const mediaSort = document.querySelector("#media-sort")
-  
         switch (mediaSort.value)
         {
             case "popularite" :
@@ -98,14 +97,14 @@ const sortMedia = (resMedia) =>{
         }
             
     updateGallery(resMedia);
-    updateLikes();
-    totalLikes();
+    totalLikes(photographers);
+    updateLikes(photographers);
     nextLightBox();
     prevLightBox();
     closeLightBox();
 }
 
-const updateLikes = () =>{
+const updateLikes = (photographers) =>{
     const likes = document.querySelectorAll(".likes")
     likes.forEach(element => {
         element.addEventListener("click", function(){
@@ -113,19 +112,26 @@ const updateLikes = () =>{
             currentLikes = parseInt(currentLikes)
             currentLikes ++;
             element.children[0].innerHTML = currentLikes;
-            totalLikes();
+            totalLikes(photographers);
     })
     });
 }
 
-const totalLikes = () =>{
+const totalLikes = (photographer) =>{
     const likes = document.querySelectorAll(".likes")
     let totalLikes = 0
+    let price = photographer.price
     likes.forEach(element => {
        totalLikes += parseInt(element.children[0].innerHTML);
     })
     const totalLikesBloc = document.querySelector(".totalLikes")
-    totalLikesBloc.innerHTML = ` <p>${totalLikes}</p>`
+    totalLikesBloc.innerHTML = 
+    `   <p>
+            ${totalLikes}
+            <img src="/assets/icons/likesBlack.png"></img>
+        </p>
+        <p>${price}€ / jour</p>
+    `
 }
 
 const closeLightBox = () =>{
@@ -261,9 +267,9 @@ const init = async() => {
     const result = photographers.filter(photographer => photographer.id == id );
     const resMedia = media.filter(media => media.photographerId == id );
     displayCard(result[0]);
-    sortMedia(resMedia);
+    sortMedia(resMedia,result[0]);
     mediaEvent();
-    mediaSort.addEventListener("change" , () => {sortMedia(resMedia)
+    mediaSort.addEventListener("change" , () => {sortMedia(resMedia,result[0])
                                                 mediaEvent()})
 }
 
